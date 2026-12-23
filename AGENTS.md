@@ -1,27 +1,10 @@
 # Repository Guidelines
 
 ## Project Structure & Module Organization
-The `pages/` directory holds publishable Markdown pages; each filename becomes the page slug, so prefer kebab-case like `speaker-bio.md`. GitHub Actions configuration lives in `.github/workflows/publish-wordpress.yml`, which is the only automation entry point. Temporary artifacts such as `out.json` are generated during publishing—do not commit them. Keep any helper scripts under a new `scripts/` directory if needed so the workflow remains uncluttered.
+The `pages/` directory holds publishable Markdown pages; each filename becomes the page slug, so prefer kebab-case like `speaker-bio.md`. GitHub Actions workflows live in `.github/workflows/`: `publish-wordpress.yml` publishes the pages, and `test-ssh-connection.yml` is a manual connection test. Temporary artifacts such as `out.json` are generated during publishing—do not commit them. Keep any helper scripts under a new `scripts/` directory if needed so the workflow remains uncluttered.
 
 ## Build, Test, and Development Commands
-Run the same conversion that CI performs before pushing:
-```bash
-python3 -m pip install --upgrade pip markdown jq
-python3 - <<'PY'
-import glob, json, pathlib, markdown
-pages = [
-    {
-        "title": pathlib.Path(p).stem,
-        "slug": pathlib.Path(p).stem.lower().replace(" ", "-"),
-        "content": markdown.markdown(open(p, encoding="utf-8").read()),
-    }
-    for p in glob.glob("pages/**/*.md", recursive=True)
-]
-open("out.json", "w", encoding="utf-8").write(json.dumps(pages, ensure_ascii=False, indent=2))
-print(f"Prepared {len(pages)} page(s) for publishing")
-PY
-jq 'length' out.json
-```
+Before pushing, run the local conversion script in `CLAUDE.md`, section "Test Markdown Conversion Locally". It builds `out.json` the way CI does: the title comes from the first `#` heading, which is removed from the content, and the filename is used only when there is no heading.
 
 Test SSH connection locally:
 ```bash
